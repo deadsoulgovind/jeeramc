@@ -1,0 +1,8 @@
+name = "jeeramc-api"
+main = "worker.js"
+compatibility_date = "2024-11-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "jeeramc-db"
+database_id = "1d53dad0-eb36-40ce-b5e3-b897167f1fdf"
