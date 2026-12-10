@@ -47,6 +47,6 @@ window.SMC_CONFIG = {
         publicKey: "vqsB4FeYYHIxneLjO"
     },
     cloudApi: {
-        url: "htps://jeeramc-api.jeeramc.workers.dev"
+        url: "https://jeeramc-api.jeeramc.workers.dev"
     }
 };
