@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JeeraMC | Store</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.14.0/css/all.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/MaterialDesign-Webfont/5.5.55/css/materialdesignicons.min.css">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/izitoast/1.4.0/css/iziToast.min.css">
+<link href="css/style.css" rel="stylesheet">
+</head>
+<body data-multipage="1" data-initial-view="store">
+
+<div class="smc-nav-sticky">
+    <nav class="smc-nav-pill">
+        <div class="smc-nav-group smc-nav-group--left">
+            <a href="wiki.html" class="smc-nav-link" data-nav-view="wiki">Wiki</a>
+            <a href="rules.html" class="smc-nav-link" data-nav-view="rules">Rules</a>
+            <a href="vote.html" class="smc-nav-link" data-nav-view="vote">Vote</a>
+        </div>
+        <a href="index.html" class="smc-nav-center-logo">JMC</a>
+        <div class="smc-nav-group smc-nav-group--right">
+            <a href="apply.html" class="smc-nav-link" data-nav-view="apply">Apply</a>
+            <a href="staff.html" class="smc-nav-link" data-nav-view="staff">Staff</a>
+            <a href="news.html" class="smc-nav-link" data-nav-view="news">News</a>
+            <span id="custom-nav-links" style="display:contents;"></span>
+        </div>
+    </nav>
+</div>
+
+<div id="app-root"></div>
+
+<div class="smc-footer-wave"></div>
+<footer class="smc-footer">
+    <div class="smc-wrap">
+        <div class="smc-footer-cta">
+            <div id="footer-cta-logo" style="display:inline-block;background:var(--cyan);color:var(--ink);border:2.5px solid #fff;border-radius:999px;padding:4px 18px;font-weight:900;font-size:18px;margin-bottom:10px;">JMC</div>
+            <h2 style="font-size:28px;font-weight:900;color:#fff;">See you on the Server</h2>
+            <div id="footer-server-ip" style="color:var(--cyan);font-size:18px;font-weight:900;margin:4px 0;">play.jeeramc.com</div>
+            <div style="font-size:12.5px;color:#8BA9C7;margin-bottom:16px;">Java &amp; Bedrock Crossplay &middot; Port 19132</div>
+            <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+                <button type="button" class="smc-btn smc-btn--cyan smc-btn--sm" data-copy="play.jeeramc.com">Copy IP</button>
+                <button type="button" class="smc-btn smc-btn--navy smc-btn--sm" id="footer-discord-btn">Join Discord</button>
+            </div>
+        </div>
+        <div class="smc-footer-cols">
+            <div>
+                <div id="footer-brand-name" style="font-size:22px;font-weight:900;color:var(--cyan);margin-bottom:8px;">JEERAMC</div>
+                <p id="footer-tagline" style="font-size:13px;color:#8BA9C7;font-weight:700;">A cozy survival network built for Java &amp; Bedrock players worldwide.</p>
+            </div>
+            <div>
+                <img src="assets/explore.png" alt="Explore" class="smc-footer-hdr-img">
+                <ul class="smc-footer-links">
+                    <li><a href="wiki.html">Wiki</a></li>
+                    <li><a href="rules.html">Rules</a></li>
+                    <li><a href="vote.html">Vote</a></li>
+                    <li><a href="apply.html">Apply</a></li>
+                    <li><a href="staff.html">Staff</a></li>
+                    <li><a href="news.html">News</a></li>
+                    <li><a href="store.html">Store</a></li>
+                    <span id="footer-custom-links" style="display:contents;"></span>
+                </ul>
+            </div>
+            <div>
+                <img src="assets/community.png" alt="Community" class="smc-footer-hdr-img">
+                <ul class="smc-footer-links">
+                    <li><a href="apply.html">Support &amp; Apply</a></li>
+                    <li><a href="news.html">Discord News</a></li>
+                    <li><a href="staff.html">Staff Team</a></li>
+                </ul>
+            </div>
+            <div>
+                <img src="assets/contact.png" alt="Contact" class="smc-footer-hdr-img">
+                <ul class="smc-footer-links">
+                    <li><a href="mailto:Support@JeeraMC.com">Support@JeeraMC.com</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="smc-footer-legal">
+            <span id="footer-legal-copy">&copy; 2026 JeeraMC Network All rights reserved. Not affiliated with Mojang AB or Microsoft.</span>
+            <span>JeeraMC Standalone</span>
+        </div>
+    </div>
+</footer>
+
+<input type="text" id="ipServer" value="play.jeeramc.com" aria-hidden="true" tabindex="-1">
+
+<!-- Unified Password-Protected Login & Register Modal -->
+<div class="smc-modal-backdrop" id="auth-modal">
+    <div class="smc-modal-box">
+        <div class="login-loader" id="auth-loader">
+            <div id="auth-spin" style="animation:rotation 1.1s linear infinite;">
+                <svg width="48" height="48" viewBox="0 0 38 38"><circle cx="19" cy="19" r="16" stroke="#CBE4F8" stroke-width="3" fill="none"/><path d="M35 19c0-8.84-7.16-16-16-16" stroke="#0066CC" stroke-width="3" fill="none"/></svg>
+            </div>
+            <div id="auth-chk" style="display:none;">
+                <svg width="64" height="64" viewBox="0 0 70 70">
+                    <circle id="successAnimationCircle" cx="35" cy="35" r="24" stroke="#10B981" stroke-width="3.5" fill="transparent"/>
+                    <polyline id="successAnimationCheck" stroke="#10B981" stroke-width="3.5" points="23 34 34 43 47 27" fill="transparent"/>
+                </svg>
+            </div>
+            <div id="auth-loader-lbl" style="font-weight:900;font-size:14px;">Verifying...</div>
+        </div>
+        <div class="smc-modal-head"><h3 id="auth-modal-title">Member Login</h3><button type="button" class="smc-modal-close" data-close-auth="1">&times;</button></div>
+        <div class="smc-modal-tabs">
+            <button type="button" class="smc-modal-tab active" data-auth-tab="login">Login</button>
+            <button type="button" class="smc-modal-tab" data-auth-tab="register">Register</button>
+            <button type="button" class="smc-modal-tab" data-auth-tab="reset">Reset Password</button>
+        </div>
+        <div class="smc-modal-body">
+            <p id="auth-notice" style="font-size:13px;color:var(--ink-muted);font-weight:700;margin-bottom:14px;">Enter your Minecraft username and password. Password is required on every login.</p>
+            <div class="login-err" id="auth-error"></div>
+            <form id="smc-login-form">
+                <div class="form-group"><label>Username or Email</label><div class="smc-input-group"><img src="" alt="" id="login-av" style="width:28px;height:28px;border-radius:5px;border:1.5px solid var(--ink);"><input type="text" id="login-u" placeholder="Enter username or email..." autocomplete="off" required></div></div>
+                <div class="form-group"><label>Password</label><div class="smc-input-group"><i class="mdi mdi-lock-outline" style="color:var(--link-blue);font-size:18px;"></i><input type="password" id="login-p" placeholder="Enter your password..." autocomplete="new-password" required></div></div>
+                <button type="submit" class="smc-btn smc-btn--cyan" style="width:100%;">Login &rarr;</button>
+                <div style="text-align:center;margin-top:12px;"><a href="javascript:void(0);" class="smc-inline-link" data-auth-tab="reset" style="font-size:12.5px;">Forgot or need to reset your password?</a></div>
+            </form>
+            <form id="smc-register-form" style="display:none;">
+                <div class="form-group"><label>Minecraft Username</label><div class="smc-input-group"><img src="" alt="" id="reg-av" style="width:28px;height:28px;border-radius:5px;border:1.5px solid var(--ink);"><input type="text" id="reg-u" placeholder="Choose your username..." autocomplete="off" required></div></div>
+                <div class="form-group"><label>Email Address (Verification Required)</label><div class="smc-input-group"><i class="mdi mdi-email-outline" style="color:var(--link-blue);font-size:18px;"></i><input type="email" id="reg-e" placeholder="you@example.com" autocomplete="email" required></div></div>
+                <div class="form-group"><label>Create Password (min 4 chars)</label><div class="smc-input-group"><i class="mdi mdi-lock-plus-outline" style="color:var(--link-blue);font-size:18px;"></i><input type="password" id="reg-p" placeholder="Create password..." autocomplete="new-password" required></div></div>
+                <div class="form-group"><label>Confirm Password</label><div class="smc-input-group"><i class="mdi mdi-lock-check-outline" style="color:var(--link-blue);font-size:18px;"></i><input type="password" id="reg-c" placeholder="Confirm password..." autocomplete="new-password" required></div></div>
+                <button type="submit" class="smc-btn smc-btn--cyan" style="width:100%;">Send Verification Code &rarr;</button>
+            </form>
+            <form id="smc-reset-form" style="display:none;">
+                <div class="form-group"><label>Registered Minecraft Username</label><div class="smc-input-group"><img src="" alt="" id="reset-av" style="width:28px;height:28px;border-radius:5px;border:1.5px solid var(--ink);"><input type="text" id="reset-u" placeholder="Enter your username..." autocomplete="off" required></div></div>
+                <div class="form-group"><label>Registered Email Address</label><div class="smc-input-group"><i class="mdi mdi-email-check-outline" style="color:var(--link-blue);font-size:18px;"></i><input type="email" id="reset-e" placeholder="Enter your account email..." autocomplete="email" required></div></div>
+                <button type="submit" class="smc-btn smc-btn--cyan" style="width:100%;">Send Reset Code to Email &rarr;</button>
+            </form>
+            <form id="smc-verify-form" style="display:none;">
+                <div id="verify-inbox-preview" style="display:none;background:#E0FAFF;border:2px solid var(--ink);border-radius:12px;padding:10px 12px;margin-bottom:14px;font-size:12.5px;font-weight:800;color:var(--ink);"></div>
+                <div class="form-group"><label>6-Digit Email Verification Code</label><div class="smc-input-group"><i class="mdi mdi-shield-key-outline" style="color:var(--link-blue);font-size:18px;"></i><input type="text" id="verify-code" maxlength="6" placeholder="Enter 6-digit code..." autocomplete="one-time-code" required></div></div>
+                <div id="verify-reset-pw-wrap" style="display:none;">
+                    <div class="form-group"><label>New Password (min 4 chars)</label><div class="smc-input-group"><i class="mdi mdi-lock-reset" style="color:var(--link-blue);font-size:18px;"></i><input type="password" id="verify-new-p" placeholder="Enter new password..." autocomplete="new-password"></div></div>
+                    <div class="form-group"><label>Confirm New Password</label><div class="smc-input-group"><i class="mdi mdi-lock-check-outline" style="color:var(--link-blue);font-size:18px;"></i><input type="password" id="verify-new-c" placeholder="Confirm new password..." autocomplete="new-password"></div></div>
+                </div>
+                <button type="submit" class="smc-btn smc-btn--cyan" style="width:100%;">Verify Email &amp; Continue &rarr;</button>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;">
+                    <a href="javascript:void(0);" class="smc-inline-link" id="verify-resend-btn" style="font-size:12.5px;">Resend Code</a>
+                    <a href="javascript:void(0);" class="smc-inline-link" data-auth-tab="login" style="font-size:12.5px;">Back to Login</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="smc-modal-backdrop" id="cart-modal">
+    <div class="smc-modal-box">
+        <div class="smc-modal-head"><h3>Your Basket</h3><button type="button" class="smc-modal-close" data-close-cart="1">&times;</button></div>
+        <div class="smc-modal-body" id="cart-modal-body"></div>
+        <div class="smc-modal-foot" id="cart-modal-foot"></div>
+    </div>
+</div>
+
+<div class="smc-modal-backdrop" id="pkg-modal"></div>
+<div class="smc-modal-backdrop" id="accept-mail-modal">
+    <div class="smc-modal-box" style="max-width:580px;">
+        <div class="smc-modal-head"><h3>Send Acceptance Email</h3><button type="button" class="smc-modal-close" data-close-mail="1">&times;</button></div>
+        <div class="smc-modal-body">
+            <p style="font-size:13px;color:var(--ink-muted);font-weight:700;margin-bottom:12px;">This application has been marked <strong>Accepted</strong>. Review the professional selection email below and send it directly to the applicant.</p>
+            <div class="form-group"><label>Applicant Email (To)</label><input type="email" id="mail-to" class="smc-input" placeholder="applicant@example.com"></div>
+            <div class="form-group"><label>Email Subject</label><input type="text" id="mail-subject" class="smc-input"></div>
+            <div class="form-group"><label>Message Body</label><textarea id="mail-body" class="smc-input" rows="9" style="font-family:inherit;line-height:1.45;"></textarea></div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;">
+                <button type="button" class="smc-btn smc-btn--cyan smc-btn--sm" id="mail-send-mailto"><i class="mdi mdi-email-fast"></i> Open in Mail App</button>
+                <button type="button" class="smc-btn smc-btn--white smc-btn--sm" id="mail-send-gmail"><i class="mdi mdi-gmail"></i> Open in Gmail</button>
+                <button type="button" class="smc-btn smc-btn--white smc-btn--sm" id="mail-copy-btn"><i class="mdi mdi-content-copy"></i> Copy Email</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/izitoast/1.4.0/js/iziToast.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/store-data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
