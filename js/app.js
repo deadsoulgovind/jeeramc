@@ -323,51 +323,88 @@
             if (corner[3] !== 0 && w !== 64 && w !== 128) return;
             const u = w / 64, v = h / (w === h ? 64 : 32);
             const is64 = (w === h);
-            const drawPart = (ctx, sx, sy, sw, sh, dx, dy, dw, dh, mirror) => {
-                if (!mirror) { ctx.drawImage(probe, sx * u, sy * v, sw * u, sh * v, dx, dy, dw, dh); return; }
-                ctx.save(); ctx.translate(dx + dw, dy); ctx.scale(-1, 1);
-                ctx.drawImage(probe, sx * u, sy * v, sw * u, sh * v, 0, 0, dw, dh);
-                ctx.restore();
-            };
             const out = document.createElement("canvas");
             const ctx = out.getContext("2d");
             if (mode === "head") {
                 out.width = 64; out.height = 64;
                 ctx.imageSmoothingEnabled = false;
-                drawPart(ctx, 8, 8, 8, 8, 0, 0, 64, 64, false);
-                drawPart(ctx, 40, 8, 8, 8, 0, 0, 64, 64, false);
+                ctx.drawImage(probe, 8 * u, 8 * v, 8 * u, 8 * v, 0, 0, 64, 64);
+                ctx.drawImage(probe, 40 * u, 8 * v, 8 * u, 8 * v, 0, 0, 64, 64);
             } else {
-                const S = 8;
-                out.width = 16 * S; out.height = 32 * S;
+                const W = 220, H = 300;
+                out.width = W; out.height = H;
                 ctx.imageSmoothingEnabled = false;
+                const yaw = 0.48, pitch = 0.28, scale = 7.4;
+                const cy = Math.cos(yaw), sy = Math.sin(yaw);
+                const cp = Math.cos(pitch), sp = Math.sin(pitch);
+                const ox = W * 0.5, oy = 32;
+                const proj = (x, y, z) => {
+                    const rx = x * cy + z * sy;
+                    const rz = -x * sy + z * cy;
+                    const ry = y * cp + rz * sp;
+                    return { x: ox + rx * scale, y: oy + ry * scale };
+                };
+                const drawQuad = (p0, pU, pV, sx, sy0, sw, sh, mirror, shade) => {
+                    const a = proj(p0[0], p0[1], p0[2]);
+                    const b = proj(pU[0], pU[1], pU[2]);
+                    const c = proj(pV[0], pV[1], pV[2]);
+                    const ux = (b.x - a.x) / sw, uy = (b.y - a.y) / sw;
+                    const vx = (c.x - a.x) / sh, vy = (c.y - a.y) / sh;
+                    ctx.save();
+                    ctx.setTransform(ux, uy, vx, vy, a.x, a.y);
+                    ctx.imageSmoothingEnabled = false;
+                    if (mirror) {
+                        ctx.translate(sw, 0);
+                        ctx.scale(-1, 1);
+                    }
+                    ctx.drawImage(probe, sx * u, sy0 * v, sw * u, sh * v, 0, 0, sw, sh);
+                    if (shade) {
+                        ctx.fillStyle = shade;
+                        ctx.fillRect(0, 0, sw, sh);
+                    }
+                    ctx.restore();
+                };
+                const drawBox = (x0, y0, z0, bw, bh, bd, uv, inf) => {
+                    const X0 = x0 - inf, X1 = x0 + bw + inf;
+                    const Y0 = y0 - inf, Y1 = y0 + bh + inf;
+                    const Z0 = z0 - inf, Z1 = z0 + bd + inf;
+                    // Top face (y = Y0)
+                    if (uv.top) drawQuad([X0, Y0, Z0], [X1, Y0, Z0], [X0, Y0, Z1], uv.top[0], uv.top[1], uv.top[2], uv.top[3], !!uv.mTop, "rgba(255,255,255,0.06)");
+                    // Viewer-left side face (x = X0)
+                    if (uv.side) drawQuad([X0, Y0, Z0], [X0, Y0, Z1], [X0, Y1, Z0], uv.side[0], uv.side[1], uv.side[2], uv.side[3], !!uv.mSide, "rgba(0,0,0,0.14)");
+                    // Front face (z = Z1)
+                    if (uv.front) drawQuad([X0, Y0, Z1], [X1, Y0, Z1], [X0, Y1, Z1], uv.front[0], uv.front[1], uv.front[2], uv.front[3], !!uv.mFront, "");
+                };
+                // Ground shadow
                 ctx.fillStyle = "rgba(15, 23, 42, 0.14)";
-                ctx.beginPath(); ctx.ellipse(8 * S, 31.2 * S, 5.2 * S, 0.8 * S, 0, 0, Math.PI * 2); ctx.fill();
-                // Head + Hat
-                drawPart(ctx, 8, 8, 8, 8, 4 * S, 0, 8 * S, 8 * S, false);
-                drawPart(ctx, 40, 8, 8, 8, 4 * S, 0, 8 * S, 8 * S, false);
-                // Torso + Jacket
-                drawPart(ctx, 20, 20, 8, 12, 4 * S, 8 * S, 8 * S, 12 * S, false);
-                if (is64) drawPart(ctx, 20, 36, 8, 12, 4 * S, 8 * S, 8 * S, 12 * S, false);
-                // Right Arm + Sleeve
-                drawPart(ctx, 44, 20, 4, 12, 0, 8 * S, 4 * S, 12 * S, false);
-                if (is64) drawPart(ctx, 44, 36, 4, 12, 0, 8 * S, 4 * S, 12 * S, false);
-                // Left Arm + Sleeve
+                ctx.beginPath(); ctx.ellipse(W * 0.5, H - 18, 42, 9, 0, 0, Math.PI * 2); ctx.fill();
+                // Painter order (back-to-front for yaw=+0.48)
+                // 1. Left Leg (x: 0..4)
                 if (is64) {
-                    drawPart(ctx, 36, 52, 4, 12, 12 * S, 8 * S, 4 * S, 12 * S, false);
-                    drawPart(ctx, 52, 52, 4, 12, 12 * S, 8 * S, 4 * S, 12 * S, false);
+                    drawBox(0, 20, -2, 4, 12, 4, { top: [20, 48, 4, 4], side: [16, 52, 4, 12], front: [20, 52, 4, 12] }, 0);
+                    drawBox(0, 20, -2, 4, 12, 4, { top: [4, 48, 4, 4], side: [0, 52, 4, 12], front: [4, 52, 4, 12] }, 0.28);
                 } else {
-                    drawPart(ctx, 44, 20, 4, 12, 12 * S, 8 * S, 4 * S, 12 * S, true);
+                    drawBox(0, 20, -2, 4, 12, 4, { top: [4, 16, 4, 4], side: [0, 20, 4, 12], front: [4, 20, 4, 12], mTop: true, mSide: true, mFront: true }, 0);
                 }
-                // Right Leg + Pant
-                drawPart(ctx, 4, 20, 4, 12, 4 * S, 20 * S, 4 * S, 12 * S, false);
-                if (is64) drawPart(ctx, 4, 36, 4, 12, 4 * S, 20 * S, 4 * S, 12 * S, false);
-                // Left Leg + Pant
+                // 2. Right Leg (x: -4..0)
+                drawBox(-4, 20, -2, 4, 12, 4, { top: [4, 16, 4, 4], side: [0, 20, 4, 12], front: [4, 20, 4, 12] }, 0);
+                if (is64) drawBox(-4, 20, -2, 4, 12, 4, { top: [4, 32, 4, 4], side: [0, 36, 4, 12], front: [4, 36, 4, 12] }, 0.28);
+                // 3. Left Arm (x: 4..8)
                 if (is64) {
-                    drawPart(ctx, 20, 52, 4, 12, 8 * S, 20 * S, 4 * S, 12 * S, false);
-                    drawPart(ctx, 4, 52, 4, 12, 8 * S, 20 * S, 4 * S, 12 * S, false);
+                    drawBox(4, 8, -2, 4, 12, 4, { top: [36, 48, 4, 4], side: [32, 52, 4, 12], front: [36, 52, 4, 12] }, 0);
+                    drawBox(4, 8, -2, 4, 12, 4, { top: [52, 48, 4, 4], side: [48, 52, 4, 12], front: [52, 52, 4, 12] }, 0.28);
                 } else {
-                    drawPart(ctx, 4, 20, 4, 12, 8 * S, 20 * S, 4 * S, 12 * S, true);
+                    drawBox(4, 8, -2, 4, 12, 4, { top: [44, 16, 4, 4], side: [40, 20, 4, 12], front: [44, 20, 4, 12], mTop: true, mSide: true, mFront: true }, 0);
                 }
+                // 4. Torso (x: -4..4)
+                drawBox(-4, 8, -2, 8, 12, 4, { top: [20, 16, 8, 4], side: [16, 20, 4, 12], front: [20, 20, 8, 12] }, 0);
+                if (is64) drawBox(-4, 8, -2, 8, 12, 4, { top: [20, 32, 8, 4], side: [16, 36, 4, 12], front: [20, 36, 8, 12] }, 0.28);
+                // 5. Right Arm (x: -8..-4)
+                drawBox(-8, 8, -2, 4, 12, 4, { top: [44, 16, 4, 4], side: [40, 20, 4, 12], front: [44, 20, 4, 12] }, 0);
+                if (is64) drawBox(-8, 8, -2, 4, 12, 4, { top: [44, 32, 4, 4], side: [40, 36, 4, 12], front: [44, 36, 4, 12] }, 0.28);
+                // 6. Head (x: -4..4, y: 0..8, z: -4..4)
+                drawBox(-4, 0, -4, 8, 8, 8, { top: [8, 0, 8, 8], side: [0, 8, 8, 8], front: [8, 8, 8, 8] }, 0);
+                drawBox(-4, 0, -4, 8, 8, 8, { top: [40, 0, 8, 8], side: [32, 8, 8, 8], front: [40, 8, 8, 8] }, 0.42);
             }
             img.setAttribute("data-skin-done", "1");
             img.src = out.toDataURL("image/png");
