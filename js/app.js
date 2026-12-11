@@ -320,7 +320,8 @@
             const pctx = probe.getContext("2d");
             pctx.drawImage(img, 0, 0);
             const corner = pctx.getImageData(0, 0, 1, 1).data;
-            if (corner[3] !== 0 && w !== 64 && w !== 128) return;
+            const hasAlpha = (corner[3] < 200);
+            if (!hasAlpha && w !== 64 && w !== 128) return;
             const u = w / 64, v = h / (w === h ? 64 : 32);
             const is64 = (w === h);
             const out = document.createElement("canvas");
@@ -329,12 +330,13 @@
                 out.width = 64; out.height = 64;
                 ctx.imageSmoothingEnabled = false;
                 ctx.drawImage(probe, 8 * u, 8 * v, 8 * u, 8 * v, 0, 0, 64, 64);
-                ctx.drawImage(probe, 40 * u, 8 * v, 8 * u, 8 * v, 0, 0, 64, 64);
+                if (hasAlpha) ctx.drawImage(probe, 40 * u, 8 * v, 8 * u, 8 * v, 0, 0, 64, 64);
             } else {
                 const W = 220, H = 300;
                 out.width = W; out.height = H;
                 ctx.imageSmoothingEnabled = false;
-                const yaw = 0.48, pitch = 0.28, scale = 7.4;
+                // Match GravityHere (mc-heads) angle: Front + Player's Left side on viewer's right
+                const yaw = -0.48, pitch = 0.28, scale = 7.4;
                 const cy = Math.cos(yaw), sy = Math.sin(yaw);
                 const cp = Math.cos(pitch), sp = Math.sin(pitch);
                 const ox = W * 0.5, oy = 32;
@@ -368,43 +370,45 @@
                     const X0 = x0 - inf, X1 = x0 + bw + inf;
                     const Y0 = y0 - inf, Y1 = y0 + bh + inf;
                     const Z0 = z0 - inf, Z1 = z0 + bd + inf;
+                    const sTop = inf === 0 ? "rgba(255,255,255,0.06)" : "";
+                    const sSide = inf === 0 ? "rgba(0,0,0,0.14)" : "";
                     // Top face (y = Y0)
-                    if (uv.top) drawQuad([X0, Y0, Z0], [X1, Y0, Z0], [X0, Y0, Z1], uv.top[0], uv.top[1], uv.top[2], uv.top[3], !!uv.mTop, "rgba(255,255,255,0.06)");
-                    // Viewer-left side face (x = X0)
-                    if (uv.side) drawQuad([X0, Y0, Z0], [X0, Y0, Z1], [X0, Y1, Z0], uv.side[0], uv.side[1], uv.side[2], uv.side[3], !!uv.mSide, "rgba(0,0,0,0.14)");
+                    if (uv.top) drawQuad([X0, Y0, Z0], [X1, Y0, Z0], [X0, Y0, Z1], uv.top[0], uv.top[1], uv.top[2], uv.top[3], !!uv.mTop, sTop);
+                    // Viewer-right side face (x = X1, looking from +z toward -z)
+                    if (uv.side) drawQuad([X1, Y0, Z1], [X1, Y0, Z0], [X1, Y1, Z1], uv.side[0], uv.side[1], uv.side[2], uv.side[3], !!uv.mSide, sSide);
                     // Front face (z = Z1)
                     if (uv.front) drawQuad([X0, Y0, Z1], [X1, Y0, Z1], [X0, Y1, Z1], uv.front[0], uv.front[1], uv.front[2], uv.front[3], !!uv.mFront, "");
                 };
                 // Ground shadow
                 ctx.fillStyle = "rgba(15, 23, 42, 0.14)";
                 ctx.beginPath(); ctx.ellipse(W * 0.5, H - 18, 42, 9, 0, 0, Math.PI * 2); ctx.fill();
-                // Painter order (back-to-front for yaw=+0.48)
-                // 1. Left Leg (x: 0..4)
+                // Painter order (back-to-front for yaw = -0.48)
+                // 1. Right Leg (x: -4..0)
+                drawBox(-4, 20, -2, 4, 12, 4, { top: [4, 16, 4, 4], side: [8, 20, 4, 12], front: [4, 20, 4, 12] }, 0);
+                if (is64 && hasAlpha) drawBox(-4, 20, -2, 4, 12, 4, { top: [4, 32, 4, 4], side: [8, 36, 4, 12], front: [4, 36, 4, 12] }, 0.28);
+                // 2. Left Leg (x: 0..4)
                 if (is64) {
-                    drawBox(0, 20, -2, 4, 12, 4, { top: [20, 48, 4, 4], side: [16, 52, 4, 12], front: [20, 52, 4, 12] }, 0);
-                    drawBox(0, 20, -2, 4, 12, 4, { top: [4, 48, 4, 4], side: [0, 52, 4, 12], front: [4, 52, 4, 12] }, 0.28);
+                    drawBox(0, 20, -2, 4, 12, 4, { top: [20, 48, 4, 4], side: [24, 52, 4, 12], front: [20, 52, 4, 12] }, 0);
+                    if (hasAlpha) drawBox(0, 20, -2, 4, 12, 4, { top: [4, 48, 4, 4], side: [8, 52, 4, 12], front: [4, 52, 4, 12] }, 0.28);
                 } else {
                     drawBox(0, 20, -2, 4, 12, 4, { top: [4, 16, 4, 4], side: [0, 20, 4, 12], front: [4, 20, 4, 12], mTop: true, mSide: true, mFront: true }, 0);
                 }
-                // 2. Right Leg (x: -4..0)
-                drawBox(-4, 20, -2, 4, 12, 4, { top: [4, 16, 4, 4], side: [0, 20, 4, 12], front: [4, 20, 4, 12] }, 0);
-                if (is64) drawBox(-4, 20, -2, 4, 12, 4, { top: [4, 32, 4, 4], side: [0, 36, 4, 12], front: [4, 36, 4, 12] }, 0.28);
-                // 3. Left Arm (x: 4..8)
+                // 3. Right Arm (x: -8..-4)
+                drawBox(-8, 8, -2, 4, 12, 4, { top: [44, 16, 4, 4], side: [48, 20, 4, 12], front: [44, 20, 4, 12] }, 0);
+                if (is64 && hasAlpha) drawBox(-8, 8, -2, 4, 12, 4, { top: [44, 32, 4, 4], side: [48, 36, 4, 12], front: [44, 36, 4, 12] }, 0.28);
+                // 4. Torso (x: -4..4)
+                drawBox(-4, 8, -2, 8, 12, 4, { top: [20, 16, 8, 4], side: [28, 20, 4, 12], front: [20, 20, 8, 12] }, 0);
+                if (is64 && hasAlpha) drawBox(-4, 8, -2, 8, 12, 4, { top: [20, 32, 8, 4], side: [28, 36, 4, 12], front: [20, 36, 8, 12] }, 0.28);
+                // 5. Left Arm (x: 4..8)
                 if (is64) {
-                    drawBox(4, 8, -2, 4, 12, 4, { top: [36, 48, 4, 4], side: [32, 52, 4, 12], front: [36, 52, 4, 12] }, 0);
-                    drawBox(4, 8, -2, 4, 12, 4, { top: [52, 48, 4, 4], side: [48, 52, 4, 12], front: [52, 52, 4, 12] }, 0.28);
+                    drawBox(4, 8, -2, 4, 12, 4, { top: [36, 48, 4, 4], side: [40, 52, 4, 12], front: [36, 52, 4, 12] }, 0);
+                    if (hasAlpha) drawBox(4, 8, -2, 4, 12, 4, { top: [52, 48, 4, 4], side: [56, 52, 4, 12], front: [52, 52, 4, 12] }, 0.28);
                 } else {
                     drawBox(4, 8, -2, 4, 12, 4, { top: [44, 16, 4, 4], side: [40, 20, 4, 12], front: [44, 20, 4, 12], mTop: true, mSide: true, mFront: true }, 0);
                 }
-                // 4. Torso (x: -4..4)
-                drawBox(-4, 8, -2, 8, 12, 4, { top: [20, 16, 8, 4], side: [16, 20, 4, 12], front: [20, 20, 8, 12] }, 0);
-                if (is64) drawBox(-4, 8, -2, 8, 12, 4, { top: [20, 32, 8, 4], side: [16, 36, 4, 12], front: [20, 36, 8, 12] }, 0.28);
-                // 5. Right Arm (x: -8..-4)
-                drawBox(-8, 8, -2, 4, 12, 4, { top: [44, 16, 4, 4], side: [40, 20, 4, 12], front: [44, 20, 4, 12] }, 0);
-                if (is64) drawBox(-8, 8, -2, 4, 12, 4, { top: [44, 32, 4, 4], side: [40, 36, 4, 12], front: [44, 36, 4, 12] }, 0.28);
                 // 6. Head (x: -4..4, y: 0..8, z: -4..4)
-                drawBox(-4, 0, -4, 8, 8, 8, { top: [8, 0, 8, 8], side: [0, 8, 8, 8], front: [8, 8, 8, 8] }, 0);
-                drawBox(-4, 0, -4, 8, 8, 8, { top: [40, 0, 8, 8], side: [32, 8, 8, 8], front: [40, 8, 8, 8] }, 0.42);
+                drawBox(-4, 0, -4, 8, 8, 8, { top: [8, 0, 8, 8], side: [16, 8, 8, 8], front: [8, 8, 8, 8] }, 0);
+                if (hasAlpha) drawBox(-4, 0, -4, 8, 8, 8, { top: [40, 0, 8, 8], side: [48, 8, 8, 8], front: [40, 8, 8, 8] }, 0.42);
             }
             img.setAttribute("data-skin-done", "1");
             img.src = out.toDataURL("image/png");
