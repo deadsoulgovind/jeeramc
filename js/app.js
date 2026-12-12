@@ -459,7 +459,7 @@
         if (fBrand) fBrand.textContent = (CFG.store.name || "JEERAMC").toUpperCase();
         if (fTag) fTag.textContent = CFG.store.footerTagline || "";
         if (fCopy) fCopy.textContent = CFG.store.copyrightText || "";
-        if (fIp) fIp.textContent = CFG.store.javaIp || "play.jeeramc.com";
+        if (fIp) fIp.textContent = CFG.store.javaIp || "play.jeeramc.new.tg";
         if (fCtaLogo) {
             if (CFG.store.customLogo) {
                 fCtaLogo.innerHTML = `<img src="${CFG.store.customLogo}" alt="${esc(CFG.store.name)}" style="height:44px;width:auto;display:block;">`;
@@ -1857,9 +1857,9 @@
     // Router & Event Binding
     // -----------------------------------------------------------------------
     const PAGE_FILE_MAP = {
-        home: "index.html", wiki: "wiki.html", rules: "rules.html", vote: "vote.html",
-        apply: "apply.html", staff: "staff.html", news: "news.html", store: "store.html",
-        checkout: "checkout.html", complete: "complete.html", admin: "admin.html"
+        home: "./", wiki: "wiki", rules: "rules", vote: "vote",
+        apply: "apply", staff: "staff", news: "news", store: "store",
+        checkout: "checkout", complete: "complete", admin: "admin"
     };
 
     function isMultiPageMode() {
@@ -1879,7 +1879,7 @@
             }
         }
         if (isMultiPageMode() && view === "page" && param) {
-            window.location.href = "page.html?slug=" + encodeURIComponent(param);
+            window.location.href = "page?slug=" + encodeURIComponent(param);
             return;
         }
         if (window.location.hash === hash) renderCurrentView();
@@ -2092,10 +2092,10 @@
             CFG.store.themeColors = { skyTop: fd.get("skyTop"), cyan: fd.get("cyan"), pageBg: fd.get("pageBg"), ink: fd.get("ink") };
             CFG.store.name = (fd.get("name") || "JeeraMC").trim();
             CFG.store.shortLogo = (fd.get("shortLogo") || "JMC").trim();
-            CFG.store.javaIp = (fd.get("javaIp") || "play.jeeramc.com").trim();
+            CFG.store.javaIp = (fd.get("javaIp") || "play.jeeramc.new.tg").trim();
             CFG.store.bedrockIp = CFG.store.javaIp;
-            CFG.store.bedrockPort = (fd.get("bedrockPort") || "19132").trim();
-            CFG.store.discordUrl = (fd.get("discordUrl") || "https://discord.gg/jeeramc").trim();
+            CFG.store.bedrockPort = (fd.get("bedrockPort") || "19106").trim();
+            CFG.store.discordUrl = (fd.get("discordUrl") || "https://discord.gg/EBJGECCgW9").trim();
             CFG.store.supportEmail = (fd.get("email") || "Support@JeeraMC.com").trim();
             CFG.store.footerTagline = (fd.get("footerTagline") || "").trim();
             CFG.store.copyrightText = (fd.get("copyrightText") || "").trim();
@@ -2777,7 +2777,7 @@
                 const targetTab = gst.getAttribute("data-go-store-tab") || "home";
                 state.storeTab = targetTab;
                 if (isMultiPageMode()) {
-                    window.location.href = targetTab === "home" ? "store.html" : ("store.html?tab=" + encodeURIComponent(targetTab));
+                    window.location.href = targetTab === "home" ? "store" : ("store?tab=" + encodeURIComponent(targetTab));
                 } else {
                     navigate("#/store");
                     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -2816,7 +2816,9 @@
             if (t.closest("#cart-go-checkout")) { closeCartModal(); return; }
             if (t.closest("#cart-open-admin")) { closeCartModal(); navigate("#/admin"); return; }
             if (t.closest("#hero-discord-card") || t.closest("#join-discord-btn") || t.closest("#footer-discord-btn")) {
-                if (window.iziToast) iziToast.info({ title: "Discord Community", message: CFG.store.discordUrl, position: "bottomRight" });
+                const dUrl = (CFG.store.discordUrl || "https://discord.gg/EBJGECCgW9").trim();
+                const win = window.open(dUrl, "_blank", "noopener");
+                if (!win) window.location.href = dUrl;
                 return;
             }
 
