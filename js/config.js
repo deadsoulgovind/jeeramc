@@ -13,8 +13,8 @@ window.SMC_CONFIG = {
             subtitle: "Ranks, Stars & Crates →",
             url: "#/store"
         },
-        customLogo: "",
-        customBanner: "",
+        customLogo: "assets/logo.png",
+        customBanner: "assets/spawn-castle.jpg",
         footerTagline: "A cozy survival network built for Java & Bedrock players worldwide.",
         copyrightText: "© 2026 JeeraMC Network. All rights reserved. Not affiliated with Mojang AB or Microsoft.",
         currency: "INR",

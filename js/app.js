@@ -124,6 +124,8 @@
             if (d && d.siteState) {
                 const s = d.siteState;
                 if (s.store) Object.assign(CFG.store, s.store);
+                if (!CFG.store.customLogo) CFG.store.customLogo = "assets/logo.png";
+                if (!CFG.store.customBanner) CFG.store.customBanner = "assets/spawn-castle.jpg";
                 if (Array.isArray(s.categories)) DATA.categories = s.categories;
                 if (Array.isArray(s.packages)) DATA.packages = s.packages;
                 if (s.coupons) DATA.coupons = s.coupons;
