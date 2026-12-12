@@ -593,7 +593,7 @@
                             ${pkg.perks ? `<ul class="smc-perk-ul">${pkg.perks.map(pk => `<li><i class="mdi mdi-cloud-check"></i> ${esc(pk)}</li>`).join("")}</ul>` : ""}
                         </div>
                     </div>
-                    ${pkg.descImage ? `<img src="${pkg.descImage}" alt="Package preview" style="width:100%;max-height:280px;object-fit:cover;margin-top:16px;border:2px solid var(--ink);border-radius:12px;">` : ""}
+                    ${pkg.descImage ? `<img src="${pkg.descImage}" alt="Package preview" style="width:100%;height:auto;object-fit:contain;display:block;margin-top:16px;border:2px solid var(--ink);border-radius:12px;">` : ""}
                     ${pkg.descVideo ? renderVideoEmbed(pkg.descVideo) : ""}
                 </div>
                 <div class="smc-modal-foot">
@@ -1557,7 +1557,7 @@
                             <tr>
                                 <td style="display:flex;align-items:center;gap:8px;"><img src="${p.image}" style="width:28px;height:28px;object-fit:contain;"> ${esc(p.name)}</td>
                                 <td><code>${esc(p.categoryId)}</code></td>
-                                <td>$${Number(p.price).toFixed(2)}</td>
+                                <td>₹${Number(p.price).toFixed(2)}</td>
                                 <td style="font-size:11px;">${p.descImage ? "🖼️ Img " : ""}${p.descVideo ? "🎬 Video" : (!p.descImage ? "—" : "")}</td>
                                 <td><button type="button" class="smc-btn smc-btn--white smc-btn--sm" data-adm-edit="${esc(p.id)}">Edit</button> <button type="button" class="smc-btn smc-btn--danger smc-btn--sm" data-adm-del-pkg="${esc(p.id)}">Del</button></td>
                             </tr>
