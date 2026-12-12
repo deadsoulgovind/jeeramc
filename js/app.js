@@ -322,7 +322,9 @@
     window.__renderSkinSheet = function (img, mode) {
         if (!img || img.getAttribute("data-skin-done") === "1") return;
         const w = img.naturalWidth || 0, h = img.naturalHeight || 0;
-        if (!w || !h || w > 512 || (w !== h && w !== h * 2)) return;
+        const isSquare = Math.abs(w - h) <= Math.max(4, w * 0.04);
+        const isTwoOne = Math.abs(w - h * 2) <= Math.max(4, w * 0.04);
+        if (!w || !h || w > 4096 || (!isSquare && !isTwoOne)) return;
         try {
             const probe = document.createElement("canvas");
             probe.width = w; probe.height = h;
@@ -330,9 +332,8 @@
             pctx.drawImage(img, 0, 0);
             const corner = pctx.getImageData(0, 0, 1, 1).data;
             const hasAlpha = (corner[3] < 200);
-            if (!hasAlpha && w !== 64 && w !== 128) return;
-            const u = w / 64, v = h / (w === h ? 64 : 32);
-            const is64 = (w === h);
+            const u = w / 64, v = h / (isSquare ? 64 : 32);
+            const is64 = isSquare;
             const out = document.createElement("canvas");
             const ctx = out.getContext("2d");
             if (mode === "head") {
@@ -1102,7 +1103,7 @@
                     ${members.map(m => `
                         <div class="smc-staff-card">
                             ${m.customSkin
-                                ? `<img src="${m.customSkin}" alt="${esc(m.ign)}" class="smc-staff-body-img" onload="window.__renderSkinSheet(this, 'body')">`
+                                ? `<img src="${m.customSkin}" alt="${esc(m.ign)}" class="smc-staff-body-img" data-skin-mode="body" onload="window.__renderSkinSheet(this, 'body')">`
                                 : skinBodyImg(m.ign, 130, "smc-staff-body-img")}
                             <div style="font-size:17px;font-weight:900;">${esc(m.ign)}</div>
                             <span class="smc-role-badge" style="background:${esc(m.color || "#00E5FF")};">${esc(m.role)}</span>
@@ -1672,7 +1673,7 @@
                         <tbody>${DATA.staffTeam.map((m, i) => `
                             <tr>
                                 <td style="display:flex;align-items:center;gap:8px;">
-                                    ${m.customSkin ? `<img src="${m.customSkin}" alt="${esc(m.ign)}" class="smc-user-chip-img" style="object-fit:cover;" onload="window.__renderSkinSheet(this, 'head')">` : skinImg(m.ign, 26, "smc-user-chip-img")}
+                                    ${m.customSkin ? `<img src="${m.customSkin}" alt="${esc(m.ign)}" class="smc-user-chip-img" style="object-fit:cover;" data-skin-mode="head" onload="window.__renderSkinSheet(this, 'head')">` : skinImg(m.ign, 26, "smc-user-chip-img")}
                                     <strong>${esc(m.ign)}</strong>
                                 </td>
                                 <td><span class="smc-role-badge" style="margin:0;background:${esc(m.color || "#00E5FF")};">${esc(m.role)}</span></td>
@@ -1922,6 +1923,9 @@
         else root.innerHTML = renderHomeView();
 
         window.scrollTo(0, 0);
+        document.querySelectorAll("img[data-skin-mode]").forEach(im => {
+            if (im.complete && im.naturalWidth > 0) window.__renderSkinSheet(im, im.getAttribute("data-skin-mode"));
+        });
         bindViewForms();
     }
 
