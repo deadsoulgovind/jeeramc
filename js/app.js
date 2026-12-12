@@ -652,7 +652,6 @@
                         <div class="smc-hero-center">
                             <div class="smc-logo-emblem">
                                 <img src="${CFG.store.customLogo || "assets/logo.png"}" alt="${esc(CFG.store.name)}" style="max-height:110px;max-width:240px;width:auto;display:block;margin:0 auto;">
-                                <div class="smc-logo-sub">${esc(CFG.store.name)}</div>
                             </div>
                             <div class="smc-hero-ctas" style="margin-top:0;">
                                 <button type="button" class="smc-btn smc-btn--cyan" data-copy="${esc(CFG.store.javaIp)}"><i class="mdi mdi-play"></i> Play Now</button>
