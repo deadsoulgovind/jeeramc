@@ -1,7 +1,7 @@
 window.SMC_CONFIG = {
     store: {
-        name: "JeeraMC",
-        shortLogo: "JMC",
+        name: "",
+        shortLogo: "",
         javaIp: "play.jeeramc.new.tg",
         bedrockIp: "play.jeeramc.new.tg",
         bedrockPort: "19106",
