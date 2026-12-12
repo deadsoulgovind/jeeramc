@@ -28,10 +28,11 @@
         ign: "",
         isAdminAuthenticated: false,
         adminToken: "", 
-        currency: CFG.store.currency || "USD",
+        currency: CFG.store.currency || "INR",
         cart: [],
         coupons: [],
-        orders: DATA.initialOrders.slice(),
+        appliedGiftcard: null,
+        orders: [],
         registeredUsers: {},
         applications: [
             {
@@ -255,11 +256,11 @@
         return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
     }
     function fmtPrice(usd) {
-        const c = CFG.store.currencies[state.currency] || CFG.store.currencies.USD;
+        const c = CFG.store.currencies[state.currency] || CFG.store.currencies.INR;
         return `${c.symbol}${(Math.max(0, Number(usd || 0)) * c.rate).toFixed(2)}`;
     }
     function fmtNum(usd) {
-        const c = CFG.store.currencies[state.currency] || CFG.store.currencies.USD;
+        const c = CFG.store.currencies[state.currency] || CFG.store.currencies.INR;
         return (Math.max(0, Number(usd || 0)) * c.rate).toFixed(2);
     }
     function cartCount() { return state.cart.reduce((s, i) => s + i.quantity, 0); }
@@ -269,6 +270,9 @@
             if (c.type === "percent") t *= (1 - c.value / 100);
             else if (c.type === "fixed") t = Math.max(0, t - c.value);
         });
+        if (state.appliedGiftcard && state.appliedGiftcard.remaining_balance > 0) {
+            t = Math.max(0, t - Number(state.appliedGiftcard.remaining_balance || 0));
+        }
         return Math.max(0, t);
     }
     function copyText(txt) {
@@ -714,27 +718,6 @@
                     </div>
                     <div style="text-align:center;margin-top:26px;">
                         <a href="#/wiki" class="smc-btn smc-btn--white">Open the full wiki</a>
-                    </div>
-                </div>
-            </section>
-
-
-
-            <section class="smc-section">
-                <div class="smc-wrap">
-                    <img src="assets/vote.png" alt="Vote" class="smc-section-art">
-                    <div class="smc-two-col">
-                        <div>
-                            <h2 style="font-size:30px;font-weight:900;margin-bottom:10px;">Help us grow!</h2>
-                            <p style="color:var(--ink-muted);font-weight:700;margin-bottom:14px;">Every vote earns Vote Points and fills the community meter for a server-wide <code class="smc-cmd-pill" style="display:inline;padding:2px 8px;">/warp pinata</code> party!</p>
-                            <p style="font-size:13px;color:var(--ink-muted);font-weight:700;margin-bottom:18px;">Bedrock players: prefix your username with <code class="smc-cmd-pill" style="display:inline;padding:2px 7px;">Br_</code> when voting.</p>
-                            <a href="#/vote" class="smc-btn smc-btn--cyan"><i class="mdi mdi-check-circle"></i> Start voting</a>
-                        </div>
-                        <div class="smc-card">
-                            <h3 style="font-size:20px;font-weight:900;margin-bottom:4px;">Vote shop</h3>
-                            <p style="font-size:13px;color:var(--ink-muted);font-weight:700;">Redeem points anytime with <code>/voteshop</code></p>
-                            <ul class="smc-vote-list">${DATA.voteRewards.map(r => `<li><span>${esc(r.name)}</span><span class="smc-vote-pts">${esc(r.pts)}</span></li>`).join("")}</ul>
-                        </div>
                     </div>
                 </div>
             </section>
@@ -1311,9 +1294,17 @@
                     <h3 style="font-weight:900;margin-bottom:12px;">Order Summary (${esc(state.ign || "Guest")})</h3>
                     ${state.cart.map(i => `<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1.5px dashed #CBE4F8;font-weight:800;"><span>${i.quantity}x ${esc(i.name)}</span><span>${fmtPrice(i.price * i.quantity)}</span></div>`).join("")}
                     <form id="checkout-cpn-form" style="display:flex;gap:8px;margin-top:14px;">
-                        <input type="text" class="smc-input" id="checkout-cpn-inp" placeholder="Coupon code (try JEERA10, JMC20, SAVE5)">
-                        <button type="submit" class="smc-btn smc-btn--cyan smc-btn--sm">Apply</button>
+                        <input type="text" class="smc-input" id="checkout-cpn-inp" placeholder="Coupon code (try JEERA10, JMC20, SAVE50)">
+                        <button type="submit" class="smc-btn smc-btn--cyan smc-btn--sm">Apply Coupon</button>
                     </form>
+                    <form id="checkout-gc-form" style="display:flex;gap:8px;margin-top:10px;">
+                        <input type="text" class="smc-input" id="checkout-gc-inp" placeholder="Gift card number (one-time use per player)">
+                        <button type="submit" class="smc-btn smc-btn--white smc-btn--sm">Redeem Card</button>
+                    </form>
+                    ${state.coupons.length || state.appliedGiftcard ? `<div style="margin-top:10px;font-size:12.5px;font-weight:800;color:var(--emerald);">
+                        ${state.coupons.map(c => `Coupon applied: ${esc(c.code)} (${esc(c.description)})`).join(" · ")}
+                        ${state.appliedGiftcard ? ` · Gift Card #${esc(state.appliedGiftcard.card_number)} (${fmtPrice(state.appliedGiftcard.remaining_balance)})` : ""}
+                    </div>` : ""}
                     <div style="margin-top:16px;display:flex;justify-content:space-between;font-size:20px;font-weight:900;"><span>Total</span><span style="color:var(--link-blue);">${fmtPrice(total)}</span></div>
                 </div>
                 <div class="smc-card">
@@ -1399,17 +1390,22 @@
         if (tab === "overview") {
             body = `
                 <div class="admin-kpi-grid">
-                    <div class="admin-kpi"><div class="admin-kpi-lbl">Total Revenue</div><div class="admin-kpi-val" style="color:var(--link-blue);">$${totalRev.toFixed(2)}</div></div>
+                    <div class="admin-kpi"><div class="admin-kpi-lbl">Total Revenue</div><div class="admin-kpi-val" style="color:var(--link-blue);">₹${totalRev.toFixed(2)}</div></div>
                     <div class="admin-kpi"><div class="admin-kpi-lbl">Orders</div><div class="admin-kpi-val">${state.orders.length}</div></div>
                     <div class="admin-kpi"><div class="admin-kpi-lbl">Packages</div><div class="admin-kpi-val">${DATA.packages.length}</div></div>
                     <div class="admin-kpi"><div class="admin-kpi-lbl">Registered Members</div><div class="admin-kpi-val">${Object.keys(state.registeredUsers).length}</div></div>
                 </div>
                 <div class="admin-box">
-                    <h3>Recent Orders</h3>
-                    <table class="admin-table">
-                        <thead><tr><th>TXN</th><th>Player</th><th>Date</th><th>Amount</th><th>Status</th></tr></thead>
-                        <tbody>${state.orders.slice(0, 6).map(o => `<tr><td><code>${esc(o.txn)}</code></td><td>${esc(o.ign)}</td><td>${esc(o.order_date)}</td><td>${esc(o.currency)} ${Number(o.price).toFixed(2)}</td><td>${esc(o.payment_status)}</td></tr>`).join("")}</tbody>
-                    </table>
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;">
+                        <h3 style="margin:0;">Recent Orders</h3>
+                        ${state.orders.length ? `<button type="button" class="smc-btn smc-btn--danger smc-btn--sm" id="adm-clear-orders">Clear Overview Data</button>` : ""}
+                    </div>
+                    ${state.orders.length === 0
+                        ? `<p style="font-size:13px;font-weight:700;color:var(--ink-muted);margin:0;">No orders yet.</p>`
+                        : `<table class="admin-table">
+                            <thead><tr><th>TXN</th><th>Player</th><th>Date</th><th>Amount</th><th>Status</th></tr></thead>
+                            <tbody>${state.orders.slice(0, 6).map(o => `<tr><td><code>${esc(o.txn)}</code></td><td>${esc(o.ign)}</td><td>${esc(o.order_date)}</td><td>₹${Number(o.price).toFixed(2)}</td><td>${esc(o.payment_status)}</td></tr>`).join("")}</tbody>
+                        </table>`}
                 </div>
             `;
         } else if (tab === "theme") {
@@ -1521,7 +1517,7 @@
                     <div class="admin-grid">
                         <div class="form-group"><label>Package Name</label><input type="text" class="smc-input" name="name" required value="${ep ? esc(ep.name) : ""}" placeholder="e.g. Mythic Crate Bundle"></div>
                         <div class="form-group"><label>Category</label><select class="smc-input" name="categoryId">${DATA.categories.map(c => `<option value="${esc(c.id)}" ${ep && ep.categoryId === c.id ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select></div>
-                        <div class="form-group"><label>Price ($)</label><input type="number" step="0.01" class="smc-input" name="price" required value="${ep ? ep.price : "9.99"}"></div>
+                        <div class="form-group"><label>Price (₹)</label><input type="number" step="0.01" class="smc-input" name="price" required value="${ep ? ep.price : "9.99"}"></div>
                         <div class="form-group"><label>Default Preset Icon</label><select class="smc-input" name="image">
                             <option value="assets/rank1.png">Rank 1 (Elite)</option>
                             <option value="assets/rank2.png">Rank 2 (Titanium)</option>
@@ -1585,10 +1581,10 @@
                         <h3>Gift Cards</h3>
                         <form id="adm-gc-form" style="margin-bottom:12px;">
                             <div class="form-group"><label>Card #</label><input type="text" class="smc-input" name="num" required placeholder="55551234"></div>
-                            <div class="form-group"><label>Balance ($)</label><input type="number" step="0.01" class="smc-input" name="bal" required value="25"></div>
+                            <div class="form-group"><label>Balance (₹)</label><input type="number" step="0.01" class="smc-input" name="bal" required value="25"></div>
                             <button type="submit" class="smc-btn smc-btn--cyan smc-btn--sm">Issue Card</button>
                         </form>
-                        <table class="admin-table"><tbody>${Object.values(DATA.giftcards).map(g => `<tr><td><code>${esc(g.card_number)}</code></td><td>$${Number(g.remaining_balance).toFixed(2)}</td><td><button type="button" class="smc-btn smc-btn--danger smc-btn--sm" data-adm-del-gc="${esc(g.card_number)}">Del</button></td></tr>`).join("")}</tbody></table>
+                        <table class="admin-table"><tbody>${Object.values(DATA.giftcards).map(g => `<tr><td><code>${esc(g.card_number)}</code></td><td>₹${Number(g.remaining_balance).toFixed(2)}</td><td><button type="button" class="smc-btn smc-btn--danger smc-btn--sm" data-adm-del-gc="${esc(g.card_number)}">Del</button></td></tr>`).join("")}</tbody></table>
                     </div>
                 </div>
             `;
@@ -1988,30 +1984,101 @@
             }
         });
 
+        const buyerIds = (emailOpt) => {
+            const ids = [];
+            if (state.ign) ids.push(state.ign.trim().toLowerCase());
+            if (emailOpt) ids.push(String(emailOpt).trim().toLowerCase());
+            return ids.filter(Boolean);
+        };
+
         const cpn = document.getElementById("checkout-cpn-form");
         if (cpn) cpn.addEventListener("submit", e => {
             e.preventDefault();
+            if (!state.ign) { openAuthModal("Please log in first to use a coupon."); return; }
             const code = (document.getElementById("checkout-cpn-inp").value || "").trim().toUpperCase();
             const f = DATA.coupons[code];
-            if (!f) { if (window.iziToast) iziToast.error({ title: "Invalid Coupon", message: "Try JEERA10, JMC20, or SAVE5.", position: "bottomRight" }); return; }
+            if (!f) { if (window.iziToast) iziToast.error({ title: "Invalid Coupon", message: "Try JEERA10, JMC20, or SAVE50.", position: "bottomRight" }); return; }
+            const used = Array.isArray(f.usedBy) ? f.usedBy : [];
+            if (buyerIds().some(id => used.includes(id))) {
+                if (window.iziToast) iziToast.error({ title: "Already Used", message: "You can only use each coupon once.", position: "bottomRight" });
+                return;
+            }
             if (!state.coupons.some(c => c.code === f.code)) { state.coupons.push(f); renderCurrentView(); }
+        });
+
+        const cgc = document.getElementById("checkout-gc-form");
+        if (cgc) cgc.addEventListener("submit", e => {
+            e.preventDefault();
+            if (!state.ign) { openAuthModal("Please log in first to redeem a gift card."); return; }
+            const num = (document.getElementById("checkout-gc-inp").value || "").replace(/\D/g, "");
+            const card = DATA.giftcards[num];
+            if (!card) { if (window.iziToast) iziToast.error({ title: "Invalid Gift Card", message: "No gift card matches that number.", position: "bottomRight" }); return; }
+            if (card.void || Number(card.remaining_balance || 0) <= 0) { if (window.iziToast) iziToast.warning({ title: "Empty / Void Card", message: "This gift card has no remaining balance.", position: "bottomRight" }); return; }
+            const used = Array.isArray(card.usedBy) ? card.usedBy : [];
+            if (buyerIds().some(id => used.includes(id))) {
+                if (window.iziToast) iziToast.error({ title: "Already Used", message: "You can only use each gift card once.", position: "bottomRight" });
+                return;
+            }
+            state.appliedGiftcard = card;
+            renderCurrentView();
+            if (window.iziToast) iziToast.success({ title: "Gift Card Applied!", message: fmtPrice(card.remaining_balance) + " discount added.", position: "bottomRight" });
         });
 
         const fin = document.getElementById("checkout-fin-form");
         if (fin) fin.addEventListener("submit", e => {
             e.preventDefault();
             const fd = new FormData(fin);
+            const emailVal = (fd.get("email") || "player@example.com").trim();
+            const ids = buyerIds(emailVal);
+            for (const c of state.coupons) {
+                const live = DATA.coupons[c.code];
+                const used = (live && Array.isArray(live.usedBy)) ? live.usedBy : [];
+                if (ids.some(id => used.includes(id))) {
+                    if (window.iziToast) iziToast.error({ title: "Coupon Already Used", message: `Coupon ${c.code} can only be used once per person.`, position: "bottomRight" });
+                    state.coupons = state.coupons.filter(x => x.code !== c.code);
+                    renderCurrentView();
+                    return;
+                }
+            }
+            if (state.appliedGiftcard) {
+                const liveG = DATA.giftcards[state.appliedGiftcard.card_number];
+                const usedG = (liveG && Array.isArray(liveG.usedBy)) ? liveG.usedBy : [];
+                if (!liveG || liveG.void || Number(liveG.remaining_balance || 0) <= 0 || ids.some(id => usedG.includes(id))) {
+                    if (window.iziToast) iziToast.error({ title: "Gift Card Unavailable", message: "You have already used this gift card or it has no balance.", position: "bottomRight" });
+                    state.appliedGiftcard = null;
+                    renderCurrentView();
+                    return;
+                }
+            }
+            // Mark coupons and gift card as used by this person
+            state.coupons.forEach(c => {
+                if (DATA.coupons[c.code]) {
+                    DATA.coupons[c.code].usedBy = Array.from(new Set([...(DATA.coupons[c.code].usedBy || []), ...ids]));
+                }
+            });
+            if (state.appliedGiftcard && DATA.giftcards[state.appliedGiftcard.card_number]) {
+                const g = DATA.giftcards[state.appliedGiftcard.card_number];
+                let preGift = state.cart.reduce((s, i) => s + i.price * i.quantity, 0);
+                state.coupons.forEach(c => {
+                    if (c.type === "percent") preGift *= (1 - c.value / 100);
+                    else if (c.type === "fixed") preGift = Math.max(0, preGift - c.value);
+                });
+                const deducted = Math.min(Number(g.remaining_balance || 0), Math.max(0, preGift));
+                g.remaining_balance = Math.max(0, Number((Number(g.remaining_balance || 0) - deducted).toFixed(2)));
+                if (g.remaining_balance <= 0) g.void = 1;
+                g.usedBy = Array.from(new Set([...(g.usedBy || []), ...ids]));
+            }
             const ord = {
-                txn: "SMC-" + Math.floor(100000 + Math.random() * 900000),
+                txn: "JMC-" + Math.floor(100000 + Math.random() * 900000),
                 ign: state.ign || "Guest",
-                email: fd.get("email") || "player@example.com",
+                email: emailVal,
                 order_date: new Date().toISOString().slice(0, 10),
                 payment_status: "Complete",
                 currency: state.currency,
                 price: Number(fmtNum(cartTotalUsd())),
                 items: state.cart.map(i => `${i.quantity}x ${i.name}`).join(", ")
             };
-            state.orders.unshift(ord); state.lastOrder = ord; state.cart = []; state.coupons = [];
+            state.orders.unshift(ord); state.lastOrder = ord; state.cart = []; state.coupons = []; state.appliedGiftcard = null;
             savePersisted(); navigate("#/complete");
         });
 
@@ -2802,6 +2869,13 @@
             const dnw = t.closest("[data-adm-del-news]"); if (dnw) { DATA.newsPosts.splice(parseInt(dnw.getAttribute("data-adm-del-news"), 10), 1); savePersisted(); renderCurrentView(); return; }
             const dap = t.closest("[data-adm-del-app]"); if (dap) { state.applications.splice(parseInt(dap.getAttribute("data-adm-del-app"), 10), 1); savePersisted(); renderCurrentView(); return; }
             const dpg = t.closest("[data-adm-del-page]"); if (dpg) { DATA.customPages.splice(parseInt(dpg.getAttribute("data-adm-del-page"), 10), 1); savePersisted(); applyTheme(); renderCurrentView(); return; }
+            if (t.closest("#adm-clear-orders")) {
+                state.orders = [];
+                savePersisted();
+                renderCurrentView();
+                if (window.iziToast) iziToast.info({ title: "Overview Cleared", message: "All overview orders have been removed.", position: "bottomRight" });
+                return;
+            }
             if (t.closest("#adm-clear-logo")) { CFG.store.customLogo = ""; savePersisted(); applyTheme(); renderCurrentView(); return; }
             if (t.closest("#adm-clear-banner")) { CFG.store.customBanner = ""; savePersisted(); renderCurrentView(); return; }
             if (t.closest("#adm-export")) {

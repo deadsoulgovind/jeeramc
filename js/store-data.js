@@ -107,14 +107,14 @@ window.SMC_DATA = {
     packages: [
         // Stars (3-Column Grid matching live /store#stars)
         { id: "stars-10", categoryId: "stars", name: "10 Stars", price: 10.00, originalPrice: null, image: "assets/key.png", desc: "Instantly credits 10 Stars to your account for /starshop." },
-        { id: "stars-30", categoryId: "stars", name: "30 Stars", price: 30.00, originalPrice: null, badge: "POPULAR", image: "assets/keys-double.png", desc: "Credits 30 Stars for cosmetics, rank upgrades, and keys." },
+        { id: "stars-30", categoryId: "stars", name: "30 Stars", price: 499, originalPrice: null, badge: "POPULAR", image: "assets/keys-double.png", desc: "Credits 30 Stars for cosmetics, rank upgrades, and keys." },
         { id: "stars-100", categoryId: "stars", name: "100 Stars", price: 100.00, originalPrice: null, badge: "BEST VALUE", image: "assets/keys-multi.png", desc: "Massive 100 Stars bundle for /starshop." },
 
         // Ranks (4-Column Grid matching live /store#ranks)
         { id: "rank-elite", categoryId: "ranks", name: "Elite", price: 14.99, originalPrice: null, image: "assets/rank1.png",
           perks: ["[Elite] Chat Prefix", "5 /sethome slots", "/craft & /hat", "2 Active Jobs", "Monthly 2x Vote Keys"],
           desc: "Permanent Elite rank with 5 homes, portable crafting, and chat badge." },
-        { id: "rank-titanium", categoryId: "ranks", name: "Titanium", price: 24.99, originalPrice: 27.99, badge: "-10%", image: "assets/rank2.png",
+        { id: "rank-titanium", categoryId: "ranks", name: "Titanium", price: 499, originalPrice: 599, badge: "-10%", image: "assets/rank2.png",
           perks: ["[Titanium] Prefix", "10 /sethome slots", "/echest & /anvil", "3 Active Jobs", "Colored Chat & Signs", "Monthly 3x Spawner Keys"],
           desc: "Community favorite rank with remote Ender Chest and colored chat." },
         { id: "rank-legend", categoryId: "ranks", name: "Legend", price: 49.99, originalPrice: null, image: "assets/rank3.png",
@@ -131,21 +131,21 @@ window.SMC_DATA = {
 
         // Crate Keys (6 packages matching live /store#keys)
         { id: "key-hallo-1", categoryId: "keys", name: "1 Hallowraith Key", price: 5.39, originalPrice: 5.99, badge: "-10%", image: "assets/key.png", desc: "Unlocks 1x Hallowraith Crate at /warp crates." },
-        { id: "key-hallo-5", categoryId: "keys", name: "5 Hallowraith Keys", price: 22.49, originalPrice: 24.99, badge: "-10%", image: "assets/keys-double.png", desc: "Bundle of 5 Hallowraith Crate Keys." },
-        { id: "key-hallo-10", categoryId: "keys", name: "10 + 2 Bonus Hallowraith Keys", price: 44.99, originalPrice: 49.99, badge: "-10%", image: "assets/keys-multi.png", desc: "12 Hallowraith Crate Keys with guaranteed Mythic loot!" },
-        { id: "key-spawner-1", categoryId: "keys", name: "1 Spawner Key", price: 4.49, originalPrice: 4.99, badge: "-10%", image: "assets/key.png", desc: "Unlocks 1x Spawner Crate at /warp crates." },
-        { id: "key-spawner-5", categoryId: "keys", name: "5 Spawner Keys", price: 19.79, originalPrice: 21.99, badge: "-10%", image: "assets/keys-double.png", desc: "Bundle of 5 Spawner Crate Keys." },
-        { id: "key-spawner-10", categoryId: "keys", name: "10 + 2 Bonus Spawner Keys", price: 40.49, originalPrice: 44.99, badge: "-10%", image: "assets/keys-multi.png", desc: "12 Spawner Crate Keys for massive mob farms." }
+        { id: "key-hallo-5", categoryId: "keys", name: "5 Hallowraith Keys", price: 22.49, originalPrice: 349, badge: "-10%", image: "assets/keys-double.png", desc: "Bundle of 5 Hallowraith Crate Keys." },
+        { id: "key-hallo-10", categoryId: "keys", name: "10 + 2 Bonus Hallowraith Keys", price: 999, originalPrice: 1199, badge: "-10%", image: "assets/keys-multi.png", desc: "12 Hallowraith Crate Keys with guaranteed Mythic loot!" },
+        { id: "key-spawner-1", categoryId: "keys", name: "1 Spawner Key", price: 49, originalPrice: 59, badge: "-10%", image: "assets/key.png", desc: "Unlocks 1x Spawner Crate at /warp crates." },
+        { id: "key-spawner-5", categoryId: "keys", name: "5 Spawner Keys", price: 199, originalPrice: 249, badge: "-10%", image: "assets/keys-double.png", desc: "Bundle of 5 Spawner Crate Keys." },
+        { id: "key-spawner-10", categoryId: "keys", name: "10 + 2 Bonus Spawner Keys", price: 399, originalPrice: 499, badge: "-10%", image: "assets/keys-multi.png", desc: "12 Spawner Crate Keys for massive mob farms." }
     ],
 
     coupons: {
         "JEERA10": { code: "JEERA10", type: "percent", value: 10, description: "10% Off Storewide" },
         "JMC20": { code: "JMC20", type: "percent", value: 20, description: "20% Off Special" },
-        "SAVE5": { code: "SAVE5", type: "fixed", value: 5.00, description: "$5.00 Off Order" }
+        "SAVE50": { code: "SAVE50", type: "fixed", value: 50.00, description: "₹50 Off Order" }
     },
 
     giftcards: {
-        "12345678": { card_number: "12345678", remaining_balance: 25.00, void: 0 },
+        "12345678": { card_number: "12345678", remaining_balance: 500.00, void: 0, usedBy: [] },
         "99990000": { card_number: "99990000", remaining_balance: 0.00, void: 1 }
     },
 
@@ -160,7 +160,5 @@ window.SMC_DATA = {
         }
     ],
 
-    initialOrders: [
-        { txn: "JMC-774102", ign: "Hark", email: "hark@example.com", order_date: "2026-12-07", payment_status: "Complete", currency: "USD", price: 44.99, items: "10 + 2 Bonus Hallowraith Keys" }
-    ]
+    initialOrders: []
 };
