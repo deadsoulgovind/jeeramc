@@ -148,6 +148,13 @@
                     state.currency = "INR";
                 }
                 applyTheme();
+                try {
+                    const prev = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(Object.assign({}, prev, publicSyncPayload(), {
+                        adminAuth: CFG.adminAuth, adminUsers: CFG.adminUsers, emailJs: CFG.emailJs, cloudApi: CFG.cloudApi,
+                        applications: state.applications, orders: state.orders, registeredUsers: state.registeredUsers, currency: state.currency
+                    })));
+                } catch (e) {}
             }
         } catch (e) {}
     }
@@ -2934,7 +2941,21 @@
         window.addEventListener("hashchange", renderCurrentView);
     }
 
-    async function boot() { loadPersisted(); applyTheme(); bindGlobal(); renderCurrentView(); await syncPublicFromCloud(); renderCurrentView(); }
+    async function boot() {
+        let hasCache = false;
+        try { hasCache = !!localStorage.getItem(STORAGE_KEY); } catch (e) {}
+        loadPersisted(); applyTheme(); bindGlobal();
+        if (cloudBase() && !hasCache) {
+            const root = document.getElementById("app");
+            if (root) root.innerHTML = `<div style="min-height:60vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:40px 20px;"><div style="width:44px;height:44px;border:4px solid #CBE4F8;border-top-color:#00E5FF;border-radius:50%;animation:spin 0.8s linear infinite;"></div><div style="font-weight:900;font-size:16px;color:#0B1B32;">Loading ${esc(CFG.store.name)}...</div></div><style>@keyframes spin{to{transform:rotate(360deg)}}</style>`;
+            await Promise.race([syncPublicFromCloud(), new Promise(r => setTimeout(r, 8000))]);
+            renderCurrentView();
+        } else {
+            renderCurrentView();
+            await syncPublicFromCloud();
+            renderCurrentView();
+        }
+    }
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
     else boot();
 })();
