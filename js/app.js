@@ -136,6 +136,11 @@
                 if (Array.isArray(s.voteRewards)) DATA.voteRewards = s.voteRewards;
                 if (Array.isArray(s.staffTeam)) DATA.staffTeam = s.staffTeam;
                 if (Array.isArray(s.customPages)) DATA.customPages = s.customPages;
+                if (CFG.store) {
+                    CFG.store.currency = "INR";
+                    if (CFG.store.currencies && CFG.store.currencies.INR) CFG.store.currencies.INR.rate = 1.00;
+                    state.currency = "INR";
+                }
                 applyTheme();
             }
         } catch (e) {}
@@ -1191,24 +1196,6 @@
                         <button type="submit" class="smc-btn smc-btn--cyan smc-btn--sm">Check Balance</button>
                     </form>
                 </div>
-
-                ${feat ? `
-                <div class="smc-featured-banner">
-                    <img src="${feat.image}" alt="${esc(feat.name)}">
-                    <div>
-                        <div><span class="smc-tag-pill smc-tag-pill--cyan">NEW CRATE</span><span class="smc-tag-pill">CRATE KEYS</span></div>
-                        <h2 style="font-size:26px;font-weight:900;text-shadow:0 2px 0 var(--ink);margin-bottom:6px;">${esc(feat.name)}</h2>
-                        <div style="display:flex;align-items:baseline;gap:10px;">
-                            <span style="font-size:26px;font-weight:900;">${fmtPrice(feat.price)}</span>
-                            ${feat.originalPrice ? `<span style="text-decoration:line-through;opacity:0.8;font-weight:800;">${fmtPrice(feat.originalPrice)}</span>` : ""}
-                            ${feat.badge ? `<span class="smc-tag-pill smc-tag-pill--cyan">${esc(feat.badge)}</span>` : ""}
-                        </div>
-                    </div>
-                    <div style="display:flex;flex-direction:column;gap:10px;min-width:170px;">
-                        <button type="button" class="smc-btn smc-btn--cyan" data-add-pkg="${feat.id}">Add to basket</button>
-                        <button type="button" class="smc-btn smc-btn--white smc-btn--sm" data-open-pkg="${feat.id}">More details &rarr;</button>
-                    </div>
-                </div>` : ""}
 
                 <div class="smc-cat-showcase">
                     ${DATA.categories.map((c, idx) => {
