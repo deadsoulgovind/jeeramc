@@ -2,11 +2,11 @@ window.SMC_CONFIG = {
     store: {
         name: "JeeraMC",
         shortLogo: "JMC",
-        javaIp: "play.jeeramc.com",
-        bedrockIp: "play.jeeramc.com",
-        bedrockPort: "19132",
-        discordUrl: "https://discord.gg/jeeramc",
-        supportEmail: "Support@JeeraMC.com",
+        javaIp: "play.jeeramc.new.tg",
+        bedrockIp: "play.jeeramc.new.tg",
+        bedrockPort: "19106",
+        discordUrl: "https://discord.gg/EBJGECCgW9",
+        supportEmail: "support.jeeramc@gmail.com",
         heroRedirect: {
             badge: "Quick Redirect",
             title: "JeeraMC Store",
@@ -17,7 +17,7 @@ window.SMC_CONFIG = {
         customBanner: "",
         footerTagline: "A cozy survival network built for Java & Bedrock players worldwide.",
         copyrightText: "© 2026 JeeraMC Network. All rights reserved. Not affiliated with Mojang AB or Microsoft.",
-        currency: "USD",
+        currency: "INR",
         themeColors: {
             skyTop: "#3DA6EC",
             cyan: "#00E5FF",
@@ -25,12 +25,12 @@ window.SMC_CONFIG = {
             ink: "#0B1B32"
         },
         currencies: {
-            USD: { symbol: "$", rate: 1.00 },
-            EUR: { symbol: "€", rate: 0.92 },
-            GBP: { symbol: "£", rate: 0.79 },
-            CAD: { symbol: "CA$", rate: 1.38 },
-            AUD: { symbol: "A$", rate: 1.53 },
-            INR: { symbol: "₹", rate: 84.50 }
+            INR: { symbol: "₹", rate: 1.00 },
+            USD: { symbol: "$", rate: 0.012 },
+            EUR: { symbol: "€", rate: 0.011 },
+            GBP: { symbol: "£", rate: 0.0095 },
+            CAD: { symbol: "CA$", rate: 0.016 },
+            AUD: { symbol: "A$", rate: 0.018 }
         }
     },
     adminAuth: {
@@ -39,7 +39,7 @@ window.SMC_CONFIG = {
         passwordHash: "7584a2ea8bf7277c37439e525953de9a8a90b315e7104c8e1b936a05c82b9ad1"
     },
     adminUsers: [
-        { username: "admin", email: "Support@JeeraMC.com", salt: "jmc_9f3a7c2e1b84d056", passwordHash: "7584a2ea8bf7277c37439e525953de9a8a90b315e7104c8e1b936a05c82b9ad1", createdAt: "2026-12-10" }
+        { username: "admin", email: "support.jeeramc@gmail.com", salt: "jmc_9f3a7c2e1b84d056", passwordHash: "7584a2ea8bf7277c37439e525953de9a8a90b315e7104c8e1b936a05c82b9ad1", createdAt: "2026-12-10" }
     ],
     emailJs: {
         serviceId: "service_5oz61pt",
