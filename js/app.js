@@ -19,6 +19,7 @@
         voteSites: DATA.voteSites,
         voteRewards: DATA.voteRewards,
         staffTeam: DATA.staffTeam,
+        whyUsFeatures: DATA.whyUsFeatures,
         customPages: DATA.customPages
     });
 
@@ -84,6 +85,7 @@
             if (Array.isArray(p.voteSites)) DATA.voteSites = p.voteSites;
             if (Array.isArray(p.voteRewards)) DATA.voteRewards = p.voteRewards;
             if (Array.isArray(p.staffTeam)) DATA.staffTeam = p.staffTeam;
+            if (Array.isArray(p.whyUsFeatures)) DATA.whyUsFeatures = p.whyUsFeatures;
             if (Array.isArray(p.applications)) state.applications = p.applications;
             if (Array.isArray(p.customPages)) DATA.customPages = p.customPages;
             if (Array.isArray(p.orders)) state.orders = p.orders;
@@ -110,6 +112,7 @@
             voteSites: DATA.voteSites,
             voteRewards: DATA.voteRewards,
             staffTeam: DATA.staffTeam,
+            whyUsFeatures: DATA.whyUsFeatures,
             customPages: DATA.customPages
         };
     }
@@ -137,6 +140,7 @@
                 if (Array.isArray(s.voteSites)) DATA.voteSites = s.voteSites;
                 if (Array.isArray(s.voteRewards)) DATA.voteRewards = s.voteRewards;
                 if (Array.isArray(s.staffTeam)) DATA.staffTeam = s.staffTeam;
+                if (Array.isArray(s.whyUsFeatures)) DATA.whyUsFeatures = s.whyUsFeatures;
                 if (Array.isArray(s.customPages)) DATA.customPages = s.customPages;
                 if (CFG.store) {
                     CFG.store.currency = "INR";
@@ -172,7 +176,7 @@
                 packages: DATA.packages, coupons: DATA.coupons, giftcards: DATA.giftcards,
                 newsPosts: DATA.newsPosts, wikiGamemodes: DATA.wikiGamemodes, wikiCommands: DATA.wikiCommands,
                 rulesList: DATA.rulesList, voteSites: DATA.voteSites, voteRewards: DATA.voteRewards,
-                staffTeam: DATA.staffTeam, applications: state.applications, customPages: DATA.customPages,
+                staffTeam: DATA.staffTeam, whyUsFeatures: DATA.whyUsFeatures, applications: state.applications, customPages: DATA.customPages,
                 orders: state.orders, registeredUsers: state.registeredUsers, currency: state.currency
             }));
         } catch (e) {}
@@ -458,7 +462,18 @@
         if (fBrand) fBrand.textContent = (CFG.store.name || "JEERAMC").toUpperCase();
         if (fTag) fTag.textContent = CFG.store.footerTagline || "";
         if (fCopy) fCopy.textContent = CFG.store.copyrightText || "";
-        if (fIp) fIp.textContent = CFG.store.javaIp || "play.jeeramc.new.tg";
+        if (fIp) {
+            fIp.textContent = CFG.store.javaIp || "play.jeeramc.new.tg";
+            const portEl = fIp.nextElementSibling;
+            if (portEl) portEl.textContent = `Java & Bedrock Crossplay · Port ${CFG.store.bedrockPort || "19106"}`;
+            const copyBtn = document.querySelector(".smc-footer-cta [data-copy]");
+            if (copyBtn) copyBtn.setAttribute("data-copy", CFG.store.javaIp || "play.jeeramc.new.tg");
+        }
+        const fMail = document.querySelector('.smc-footer a[href^="mailto:"]');
+        if (fMail && CFG.store.supportEmail) {
+            fMail.href = "mailto:" + CFG.store.supportEmail;
+            fMail.textContent = CFG.store.supportEmail;
+        }
         if (fCtaLogo) {
             const logoSrc = CFG.store.customLogo || "assets/logo.png";
             fCtaLogo.innerHTML = `<img src="${logoSrc}" alt="${esc(CFG.store.name)}" style="height:44px;width:auto;display:block;">`;
@@ -625,11 +640,8 @@
     // 1. HOME PAGE (#/home)
     // -----------------------------------------------------------------------
     function renderHomeView() {
-        const previewPkgs = [
-            DATA.packages.find(p => p.id === "stars-30") || DATA.packages[0],
-            DATA.packages.find(p => p.id === "key-spawner-1") || DATA.packages[1],
-            DATA.packages.find(p => p.id === "rank-titanium") || DATA.packages[2]
-        ].filter(Boolean);
+        const previewPkgs = DATA.packages.slice(0, 3);
+        const stripPkgs = (DATA.packages.filter(p => p.categoryId === "ranks").length ? DATA.packages.filter(p => p.categoryId === "ranks") : DATA.packages).slice(0, 4);
 
         return `
             <section class="smc-hero">
@@ -681,9 +693,9 @@
                     <div class="smc-card">
                         <div class="smc-two-col">
                             <div>
-                                <div class="smc-wordmark">JEERA<br><span>MC</span></div>
+                                <div class="smc-wordmark">${esc(CFG.store.aboutTitleTop || (CFG.store.name || "JEERA").toUpperCase())}<br><span>${esc(CFG.store.aboutTitleAccent || "MC")}</span></div>
                                 <p style="color:var(--ink-muted);font-weight:700;margin-bottom:18px;">
-                                    Welcome to <strong>${esc(CFG.store.name)}</strong>—a cozy, feature-packed Java &amp; Bedrock crossplay survival network built around community events, custom RPG progression, player-run towns, and zero pay-to-win nonsense.
+                                    ${esc(CFG.store.aboutDesc || `Welcome to ${CFG.store.name}—a cozy, feature-packed Java & Bedrock crossplay survival network built around community events, custom RPG progression, player-run towns, and zero pay-to-win nonsense.`)}
                                 </p>
                                 <div style="display:flex;gap:12px;flex-wrap:wrap;">
                                     <button type="button" class="smc-btn smc-btn--cyan" data-copy="${esc(CFG.store.javaIp)}"><i class="mdi mdi-play"></i> Play Now</button>
@@ -745,12 +757,9 @@
                                 </div>
                             `).join("")}
                         </div>
-                        <div class="smc-rank-strip">
-                            <div class="smc-rank-step">ELITE</div>
-                            <div class="smc-rank-step">TITANIUM</div>
-                            <div class="smc-rank-step">LEGEND</div>
-                            <div class="smc-rank-step ultimate">ULTIMATE</div>
-                        </div>
+                        ${stripPkgs.length ? `<div class="smc-rank-strip">
+                            ${stripPkgs.map((rp, ri) => `<div class="smc-rank-step ${ri === stripPkgs.length - 1 ? "ultimate" : ""}" style="cursor:pointer;" data-open-pkg="${esc(rp.id)}">${esc(rp.name)}</div>`).join("")}
+                        </div>` : ""}
                         <div style="text-align:center;"><button type="button" class="smc-btn smc-btn--cyan" data-go-store-tab="home" style="padding:13px 30px;font-size:15px;"><i class="mdi mdi-shopping"></i> Open ${esc(CFG.store.name)} Store &rarr;</button></div>
                     </div>
                 </div>
@@ -1420,6 +1429,11 @@
                         <div class="form-group"><label>Discord Invite URL</label><input type="text" class="smc-input" name="discordUrl" value="${esc(CFG.store.discordUrl)}"></div>
                         <div class="form-group"><label>Support Email</label><input type="text" class="smc-input" name="email" value="${esc(CFG.store.supportEmail)}"></div>
                     </div>
+                    <div class="admin-grid">
+                        <div class="form-group"><label>About Us Heading (Line 1)</label><input type="text" class="smc-input" name="aboutTitleTop" value="${esc(CFG.store.aboutTitleTop || "JEERA")}"></div>
+                        <div class="form-group"><label>About Us Accent (Line 2)</label><input type="text" class="smc-input" name="aboutTitleAccent" value="${esc(CFG.store.aboutTitleAccent || "MC")}"></div>
+                    </div>
+                    <div class="form-group"><label>About Us Description</label><textarea class="smc-textarea" name="aboutDesc" rows="2">${esc(CFG.store.aboutDesc || `Welcome to ${CFG.store.name}—a cozy, feature-packed Java & Bedrock crossplay survival network built around community events, custom RPG progression, player-run towns, and zero pay-to-win nonsense.`)}</textarea></div>
                     <div class="form-group"><label>Footer Tagline</label><input type="text" class="smc-input" name="footerTagline" value="${esc(CFG.store.footerTagline || "")}"></div>
                     <div class="form-group"><label>Copyright Notice</label><input type="text" class="smc-input" name="copyrightText" value="${esc(CFG.store.copyrightText || "")}"></div>
                     <h4 style="font-size:14px;font-weight:900;margin:14px 0 8px;">Front Page Redirect Card (Above Community Discord)</h4>
@@ -1431,6 +1445,19 @@
                     </div>
                     <button type="submit" class="smc-btn smc-btn--cyan smc-btn--sm" style="margin-top:8px;">Save &amp; Apply Live</button>
                 </form>
+                <div class="admin-grid" style="margin-top:16px;">
+                    <form id="adm-why-form" class="admin-box">
+                        <h3>Add "Why Us" Card</h3>
+                        <div class="form-group"><label>Title</label><input type="text" class="smc-input" name="title" required placeholder="Custom Enchants"></div>
+                        <div class="form-group"><label>Command Pill</label><input type="text" class="smc-input" name="cmd" required placeholder="/enchants"></div>
+                        <div class="form-group"><label>Description</label><textarea class="smc-textarea" name="desc" required rows="2" placeholder="Short description..."></textarea></div>
+                        <button type="submit" class="smc-btn smc-btn--cyan smc-btn--sm">Add Card</button>
+                    </form>
+                    <div class="admin-box">
+                        <h3>Why Us Cards (${DATA.whyUsFeatures.length})</h3>
+                        <table class="admin-table"><tbody>${DATA.whyUsFeatures.map((f, i) => `<tr><td><strong>${esc(f.title)}</strong><div style="font-size:11px;color:var(--ink-muted);">${esc(f.cmd)}</div></td><td><button type="button" class="smc-btn smc-btn--danger smc-btn--sm" data-adm-del-why="${i}">Del</button></td></tr>`).join("")}</tbody></table>
+                    </div>
+                </div>
             `;
         } else if (tab === "pages") {
             body = `
@@ -2090,6 +2117,9 @@
             CFG.store.bedrockPort = (fd.get("bedrockPort") || "19106").trim();
             CFG.store.discordUrl = (fd.get("discordUrl") || "https://discord.gg/EBJGECCgW9").trim();
             CFG.store.supportEmail = (fd.get("email") || "Support@JeeraMC.com").trim();
+            CFG.store.aboutTitleTop = (fd.get("aboutTitleTop") || "JEERA").trim();
+            CFG.store.aboutTitleAccent = (fd.get("aboutTitleAccent") || "MC").trim();
+            CFG.store.aboutDesc = (fd.get("aboutDesc") || "").trim();
             CFG.store.footerTagline = (fd.get("footerTagline") || "").trim();
             CFG.store.copyrightText = (fd.get("copyrightText") || "").trim();
             CFG.store.heroRedirect = {
@@ -2100,6 +2130,21 @@
             };
             savePersisted(); applyTheme();
             if (window.iziToast) iziToast.success({ title: "Saved!", message: "Branding & theme updated live.", position: "bottomRight" });
+        });
+        const wf = document.getElementById("adm-why-form");
+        if (wf) wf.addEventListener("submit", e => {
+            e.preventDefault(); const fd = new FormData(wf);
+            const colors = ["#E0FAFF", "#FEF3C7", "#DCFCE7", "#EDE9FE", "#FFE4E6", "#DBEAFE"];
+            const num = String(DATA.whyUsFeatures.length + 1).padStart(2, "0");
+            DATA.whyUsFeatures.push({
+                num,
+                title: (fd.get("title") || "").trim(),
+                cmd: (fd.get("cmd") || "").trim(),
+                desc: (fd.get("desc") || "").trim(),
+                bg: colors[DATA.whyUsFeatures.length % colors.length]
+            });
+            savePersisted(); renderCurrentView();
+            if (window.iziToast) iziToast.success({ title: "Why Us Card Added", message: fd.get("title"), position: "bottomRight" });
         });
         const cpf = document.getElementById("adm-page-form");
         if (cpf) cpf.addEventListener("submit", e => {
@@ -2854,6 +2899,7 @@
             const dst = t.closest("[data-adm-del-staff]"); if (dst) { DATA.staffTeam.splice(parseInt(dst.getAttribute("data-adm-del-staff"), 10), 1); savePersisted(); renderCurrentView(); return; }
             const dnw = t.closest("[data-adm-del-news]"); if (dnw) { DATA.newsPosts.splice(parseInt(dnw.getAttribute("data-adm-del-news"), 10), 1); savePersisted(); renderCurrentView(); return; }
             const dap = t.closest("[data-adm-del-app]"); if (dap) { state.applications.splice(parseInt(dap.getAttribute("data-adm-del-app"), 10), 1); savePersisted(); renderCurrentView(); return; }
+            const dwy = t.closest("[data-adm-del-why]"); if (dwy) { DATA.whyUsFeatures.splice(parseInt(dwy.getAttribute("data-adm-del-why"), 10), 1); savePersisted(); renderCurrentView(); return; }
             const dpg = t.closest("[data-adm-del-page]"); if (dpg) { DATA.customPages.splice(parseInt(dpg.getAttribute("data-adm-del-page"), 10), 1); savePersisted(); applyTheme(); renderCurrentView(); return; }
             if (t.closest("#adm-clear-orders")) {
                 state.orders = [];
