@@ -438,11 +438,8 @@
         // Update navbar center logo & custom nav links
         const navLogo = document.querySelector(".smc-nav-center-logo");
         if (navLogo) {
-            if (CFG.store.customLogo) {
-                navLogo.innerHTML = `<img src="${CFG.store.customLogo}" alt="${esc(CFG.store.shortLogo)}" style="height:26px;width:auto;display:block;">`;
-            } else {
-                navLogo.textContent = CFG.store.shortLogo || "JMC";
-            }
+            const logoSrc = CFG.store.customLogo || "assets/logo.png";
+            navLogo.innerHTML = `<img src="${logoSrc}" alt="${esc(CFG.store.shortLogo)}" style="height:26px;width:auto;display:block;">`;
         }
         const customNavSlot = document.getElementById("custom-nav-links");
         if (customNavSlot) {
@@ -463,11 +460,8 @@
         if (fCopy) fCopy.textContent = CFG.store.copyrightText || "";
         if (fIp) fIp.textContent = CFG.store.javaIp || "play.jeeramc.new.tg";
         if (fCtaLogo) {
-            if (CFG.store.customLogo) {
-                fCtaLogo.innerHTML = `<img src="${CFG.store.customLogo}" alt="${esc(CFG.store.name)}" style="height:44px;width:auto;display:block;">`;
-            } else {
-                fCtaLogo.textContent = CFG.store.shortLogo || "JMC";
-            }
+            const logoSrc = CFG.store.customLogo || "assets/logo.png";
+            fCtaLogo.innerHTML = `<img src="${logoSrc}" alt="${esc(CFG.store.name)}" style="height:44px;width:auto;display:block;">`;
         }
         const fCustom = document.getElementById("footer-custom-links");
         if (fCustom) {
@@ -657,9 +651,7 @@
 
                         <div class="smc-hero-center">
                             <div class="smc-logo-emblem">
-                                ${CFG.store.customLogo
-                                    ? `<img src="${CFG.store.customLogo}" alt="${esc(CFG.store.name)}" style="max-height:110px;max-width:240px;width:auto;display:block;margin:0 auto;">`
-                                    : `<div class="smc-logo-letters">${esc(CFG.store.shortLogo)}</div>`}
+                                <img src="${CFG.store.customLogo || "assets/logo.png"}" alt="${esc(CFG.store.name)}" style="max-height:110px;max-width:240px;width:auto;display:block;margin:0 auto;">
                                 <div class="smc-logo-sub">${esc(CFG.store.name)}</div>
                             </div>
                             <div class="smc-hero-ctas" style="margin-top:0;">
@@ -2871,8 +2863,8 @@
                 if (window.iziToast) iziToast.info({ title: "Overview Cleared", message: "All overview orders have been removed.", position: "bottomRight" });
                 return;
             }
-            if (t.closest("#adm-clear-logo")) { CFG.store.customLogo = ""; savePersisted(); applyTheme(); renderCurrentView(); return; }
-            if (t.closest("#adm-clear-banner")) { CFG.store.customBanner = ""; savePersisted(); renderCurrentView(); return; }
+            if (t.closest("#adm-clear-logo")) { CFG.store.customLogo = "assets/logo.png"; savePersisted(); applyTheme(); renderCurrentView(); return; }
+            if (t.closest("#adm-clear-banner")) { CFG.store.customBanner = "assets/spawn-castle.jpg"; savePersisted(); renderCurrentView(); return; }
             if (t.closest("#adm-export")) {
                 const blob = new Blob([JSON.stringify({ store: CFG.store, categories: DATA.categories, packages: DATA.packages, coupons: DATA.coupons, giftcards: DATA.giftcards, orders: state.orders }, null, 2)], { type: "application/json" });
                 const u = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = u; a.download = "jeeramc-backup.json"; document.body.appendChild(a); a.click(); a.remove(); return;
